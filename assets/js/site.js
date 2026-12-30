@@ -187,7 +187,7 @@
       grid.innerHTML = list.length
         ? list.map((p) => `
           <a class="project-card" href="project.html?id=${encodeURIComponent(p.id)}">
-            <div class="thumb"><img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"><span class="cat">${esc(cats[p.category] || p.category)}</span></div>
+            <div class="thumb"><img referrerpolicy="no-referrer" src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"><span class="cat">${esc(cats[p.category] || p.category)}</span></div>
             <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
               <div class="meta"><span>${esc(p.client)} · ${esc(fmtDate(p.date))}</span><span class="go">View →</span></div></div>
           </a>`).join("")
@@ -257,8 +257,8 @@
         </div>
         <div class="project-layout">
           <div>
-            <div class="gallery-main"><img id="mainImg" src="${esc(images[0])}" alt="${esc(p.title)} screenshot"></div>
-            ${images.length > 1 ? `<div class="gallery-thumbs">${images.map((src, i) => `<button class="${i ? "" : "active"}" data-src="${esc(src)}" aria-label="Screenshot ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+            <div class="gallery-main"><img id="mainImg" referrerpolicy="no-referrer" src="${esc(images[0])}" alt="${esc(p.title)} screenshot"></div>
+            ${images.length > 1 ? `<div class="gallery-thumbs">${images.map((src, i) => `<button class="${i ? "" : "active"}" data-src="${esc(src)}" aria-label="Screenshot ${i + 1}"><img referrerpolicy="no-referrer" src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
             ${yt ? `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${esc(p.title)} video" allowfullscreen loading="lazy"></iframe></div>` : ""}
             <div class="project-desc">
               <h2>About the project</h2>
@@ -269,6 +269,7 @@
           <aside class="side-card">
             <dl>
               <dt>Client</dt><dd>${esc(p.client)}</dd>
+              ${p.role ? `<dt>Role</dt><dd>${esc(p.role)}</dd>` : ""}
               <dt>Date</dt><dd>${esc(fmtDate(p.date))}</dd>
               <dt>Category</dt><dd>${esc(D.projectCategories[p.category] || p.category)}</dd>
             </dl>
