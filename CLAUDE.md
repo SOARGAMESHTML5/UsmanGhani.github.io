@@ -26,8 +26,8 @@ The site is data-driven: content lives in one file and a single script renders b
 
 Behaviours derived in `site.js` rather than stored in data:
 - Years of experience come from `experience` start/end dates; dates are `"YYYY-MM"` or `"present"`, and any other string (e.g. `"2021 – 2022"`) is displayed verbatim.
-- Projects sort with `featured: true` first, then by the first `YYYY(-MM)` found in `date`. Category filter buttons only appear for categories actually used, and `category` must be a key of `projectCategories`.
-- A project's `video` is parsed for a YouTube ID and embedded via youtube-nocookie; `images` falls back to `[cover]`; `description` paragraphs split on blank lines.
+- Projects sort with `featured: true` first, then by the last `YYYY(-MM)` found in `date`. Category filter buttons only appear for categories actually used, and `category` must be a key of `projectCategories`.
+- A project's `video` is parsed for a YouTube ID and embedded via youtube-nocookie; the card shows only `cover`, `title` and `summary`; the project page has no screenshot gallery and renders `description` (paragraphs split on blank lines) and `work` under "My role".
 - All data strings pass through `esc()` before insertion. Keep that for any new field rendered as HTML.
 
 ## Gotchas

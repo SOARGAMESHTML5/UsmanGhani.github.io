@@ -25,9 +25,12 @@
     const y = Math.floor(months / 12), m = months % 12;
     return [y && `${y} yr${y > 1 ? "s" : ""}`, m && `${m} mo${m > 1 ? "s" : ""}`].filter(Boolean).join(" ");
   };
+  // newest first; a range like "2023 – 2026" sorts by its end
   const sortKey = (p) => {
-    const m = /(\d{4})(?:-(\d{2}))?/.exec(p.date || "");
-    return m ? +m[1] * 100 + (+m[2] || 12) : 0;
+    const last = String(p.date || "").match(/\d{4}(-\d{2})?/g)?.pop();
+    if (!last) return 0;
+    const [y, m] = last.split("-").map(Number);
+    return y * 100 + (m || 12);
   };
   const sortedProjects = () =>
     [...D.projects].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || sortKey(b) - sortKey(a));
@@ -187,9 +190,8 @@
       grid.innerHTML = list.length
         ? list.map((p) => `
           <a class="project-card" href="project.html?id=${encodeURIComponent(p.id)}">
-            <div class="thumb"><img referrerpolicy="no-referrer" src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"><span class="cat">${esc(cats[p.category] || p.category)}</span></div>
-            <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p>
-              <div class="meta"><span>${esc(p.client)} · ${esc(fmtDate(p.date))}</span><span class="go">View →</span></div></div>
+            <div class="thumb"><img referrerpolicy="no-referrer" src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy"></div>
+            <div class="body"><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></div>
           </a>`).join("")
         : `<div class="empty">No projects here yet.</div>`;
     };
@@ -243,54 +245,33 @@
       return;
     }
     document.title = `${p.title} | ${D.profile.name}`;
-    const images = p.images && p.images.length ? p.images : [p.cover];
     const yt = p.video && /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(p.video);
+    const info = [["Client", p.client], ["My role", p.role], ["Date", fmtDate(p.date)], ["Category", D.projectCategories[p.category] || p.category]];
     const prev = list[(idx - 1 + list.length) % list.length], next = list[(idx + 1) % list.length];
 
     root.innerHTML = `
-      <div class="container">
+      <div class="container project-page">
         <div class="crumbs"><a href="index.html#projects">← All projects</a></div>
         <div class="project-head">
-          <span class="status Building">${esc(D.projectCategories[p.category] || p.category)}</span>
-          <h1>${esc(p.title)}</h1>
-          <p class="muted" style="font-size:1.1rem;max-width:720px">${esc(p.summary)}</p>
+          <img class="project-icon" referrerpolicy="no-referrer" src="${esc(p.cover)}" alt="">
+          <div><h1>${esc(p.title)}</h1><p class="muted">${esc(p.summary)}</p></div>
         </div>
-        <div class="project-layout">
-          <div>
-            <div class="gallery-main"><img id="mainImg" referrerpolicy="no-referrer" src="${esc(images[0])}" alt="${esc(p.title)} screenshot"></div>
-            ${images.length > 1 ? `<div class="gallery-thumbs">${images.map((src, i) => `<button class="${i ? "" : "active"}" data-src="${esc(src)}" aria-label="Screenshot ${i + 1}"><img referrerpolicy="no-referrer" src="${esc(src)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
-            ${yt ? `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${esc(p.title)} video" allowfullscreen loading="lazy"></iframe></div>` : ""}
-            <div class="project-desc">
-              <h2>About the project</h2>
-              ${String(p.description).split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join("")}
-              ${p.highlights && p.highlights.length ? `<h2>Highlights</h2><ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-            </div>
-          </div>
-          <aside class="side-card">
-            <dl>
-              <dt>Client</dt><dd>${esc(p.client)}</dd>
-              ${p.role ? `<dt>Role</dt><dd>${esc(p.role)}</dd>` : ""}
-              <dt>Date</dt><dd>${esc(fmtDate(p.date))}</dd>
-              <dt>Category</dt><dd>${esc(D.projectCategories[p.category] || p.category)}</dd>
-            </dl>
-            <div class="muted" style="font-size:.9rem;margin-bottom:8px">Tech</div>
-            ${chips(p.tech)}
-            ${(p.links || []).map((l, i) => `<a class="btn ${i ? "btn-ghost" : "btn-primary"}" href="${esc(l.url)}" target="_blank" rel="noopener"><i class="bi ${esc(l.icon || "bi-box-arrow-up-right")}"></i>${esc(l.label)}</a>`).join("")}
-          </aside>
+        <div class="project-info">
+          <dl>${info.filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+          ${chips(p.tech)}
+          <div class="btn-row">${(p.links || []).map((l, i) => `<a class="btn ${i ? "btn-ghost" : "btn-primary"}" href="${esc(l.url)}" target="_blank" rel="noopener"><i class="bi ${esc(l.icon || "bi-box-arrow-up-right")}"></i>${esc(l.label)}</a>`).join("")}</div>
         </div>
+        <section class="project-role">
+          <h2>My role in this project</h2>
+          ${String(p.description || "").split(/\n\n+/).map((t) => `<p>${esc(t)}</p>`).join("")}
+          <div class="work-grid">${(p.work || []).map((w) => `<div class="work-card"><h3><i class="bi ${esc(w.icon)}"></i>${esc(w.title)}</h3><ul>${w.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>
+        </section>
+        ${yt ? `<div class="video-wrap"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="${esc(p.title)} video" allowfullscreen loading="lazy"></iframe></div>` : ""}
         ${list.length > 1 ? `<div class="pager">
           <a href="project.html?id=${encodeURIComponent(prev.id)}">← ${esc(prev.title)}</a>
           <a href="project.html?id=${encodeURIComponent(next.id)}" style="text-align:right">${esc(next.title)} →</a>
         </div>` : ""}
       </div>`;
-
-    const thumbs = root.querySelector(".gallery-thumbs");
-    if (thumbs) thumbs.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      $("#mainImg").src = b.dataset.src;
-      thumbs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-    });
   }
 
   /* ---------- boot ---------- */

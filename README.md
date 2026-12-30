@@ -20,15 +20,15 @@ Live at **https://usmanghani.soargamesstudio.com/**. It's a static site, so no b
 Years of experience and the project count are calculated automatically.
 
 ### Adding a project, step by step
-1. Put the cover image and screenshots in `assets/img/`. Keep the file names lowercase with no spaces, e.g. `ai-racer-1.png`.
+1. Put the project icon in `assets/img/`. Keep the file names lowercase with no spaces, e.g. `ai-racer-1.png`.
 2. In `data.js`, copy the TEMPLATE block in `projects`, remove the `/*` and `*/` around your copy, and fill it in.
-3. Optional: add `video` (a YouTube link), `highlights` (bullet points), and `links` (Play Store, WebGL, GitHub, itch.io…).
+3. Describe your part in `description` and `work` (boxes of bullet points). Optional: `video` (a YouTube link) and `links` (Play Store, WebGL, GitHub, itch.io…).
 4. Set `featured: true` to show it at the top.
 5. Its page is `project.html?id=<your-id>`.
 
 > ⚠️ GitHub Pages is **case-sensitive**. `Dino.png` and `dino.png` are different files. If an image works on your PC but not online, check the case.
 
-Icons use [Bootstrap Icons](https://icons.getbootstrap.com/). Use any name from that site, e.g. `bi-github`, `bi-youtube`, `bi-google-play`, `bi-apple`, `bi-steam`, `bi-robot`.
+Icons use [Bootstrap Icons](https://icons.getbootstrap.com/). Use any name from that site, e.g. `bi-github`, `bi-youtube`, `bi-play-fill`, `bi-apple`, `bi-steam`, `bi-robot`.
 
 ## Preview locally
 ```bash
